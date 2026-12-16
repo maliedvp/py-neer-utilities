@@ -18,6 +18,7 @@ from neer_match_utilities.baseline_models import (
     LogitMatchingModel,
     ProbitMatchingModel,
     GradientBoostingModel,
+    best_threshold_from_proba,
     classification_metrics,
 )
 from neer_match_utilities.baseline_io import ModelBaseline
@@ -27,6 +28,7 @@ from neer_match_utilities.blocking import (
     candidate_pairs,
     tune_threshold_blocked,
 )
+from neer_match_utilities.thresholds import check_tuning
 from neer_match_utilities.training import Training  # for performance_statistics_export
 
 
@@ -47,7 +49,7 @@ class BaselineTrainingPipe:
     2) Subsample non-matches for fitting (optional), choosing the pairs before
        computing their features
     3) Fit selected baseline model
-    4) Choose threshold (optional; recommended for GB)
+    4) Choose threshold (optional; recommended for GB), see "Threshold" below
     5) Save model via ModelBaseline.save(...)
     6) Evaluate on full train + test, together with the reloaded model for the
        sanity check
@@ -68,6 +70,41 @@ class BaselineTrainingPipe:
     negative and the other pairs outside as true negatives, so the metrics, and
     the tuned threshold, describe blocking and model together on all pairs. The
     metrics then also report ``Pairs``, ``Candidates`` and ``BlockingRecall``.
+
+    Threshold
+    ---------
+    ``threshold`` (0.5) is applied unless a threshold is tuned on
+    ``validation_data``:
+
+    - ``tune_threshold=True`` (default) tunes the threshold of gradient
+      boosting only; logit and probit keep ``threshold``, as up to version
+      1.2.16.
+    - ``tune_threshold="all"`` tunes it for logit and probit too. The tuned
+      threshold is saved with the model (``best_threshold_``), so that
+      ``evaluate``, ``ModelBaseline.load`` and ``GenerateID`` apply it.
+    - ``tune_threshold=False`` tunes none.
+
+    ``tune_metric`` is the metric the tuned threshold maximises on the
+    validation pairs (see :mod:`neer_match_utilities.thresholds`):
+
+    - ``"mcc"`` (default) and ``"f1"`` weigh a false positive and a false
+      negative alike.
+    - ``"fbeta"`` with ``tune_beta``: recall counts ``tune_beta`` times as much
+      as precision. ``tune_beta=0.5`` when a false match is the costlier
+      error, ``tune_beta=2`` when a missed match is.
+    - ``"precision"`` with ``tune_min_recall``: the most precise threshold that
+      keeps the recall at ``tune_min_recall`` or above.
+    - ``"recall"`` with ``tune_min_precision``: the highest recall with a
+      precision of ``tune_min_precision`` or above.
+
+    ``tune_min_precision`` and ``tune_min_recall`` can be combined with any
+    metric (e.g. the best F1 among the thresholds with a precision of 0.99).
+    If no threshold reaches them, a warning is given and the closest one is
+    used. The scores at the tuned threshold on the validation pairs are in
+    ``metrics_val_``.
+
+    >>> BaselineTrainingPipe(..., model_kind="logit", validation_data=val,
+    ...                      tune_threshold="all", tune_metric="fbeta", tune_beta=0.5)
     """
 
     model_name: str
@@ -97,8 +134,8 @@ class BaselineTrainingPipe:
 
     # thresholding
     threshold: float = 0.5
-    tune_threshold: bool = True
-    tune_metric: Literal["mcc", "f1"] = "mcc"
+    tune_threshold: bool | Literal["all"] = True  # True: gradient boosting only; "all": logit and probit too
+    tune_metric: Literal["mcc", "f1", "fbeta", "precision", "recall"] = "mcc"
 
     # export
     base_dir: Path | None = None
@@ -109,6 +146,9 @@ class BaselineTrainingPipe:
     overwrite: bool = False  # replace a model already saved under model_name
     pairs_per_chunk: int = 250_000  # pairs whose features are held in memory at once
     blocking: BlockingLike = None  # candidate pairs only (see neer_match_utilities.blocking)
+    tune_beta: float = 1.0  # tune_metric="fbeta": weight of recall against precision
+    tune_min_precision: float | None = None  # tuned threshold: smallest precision allowed
+    tune_min_recall: float | None = None  # tuned threshold: smallest recall allowed
 
     # internals (filled during execute)
     model_: Any = field(default=None, init=False)
@@ -145,6 +185,14 @@ class BaselineTrainingPipe:
             return GradientBoostingModel()
         raise ValueError(f"Unknown model_kind: {self.model_kind!r}")
 
+    def _tunes(self) -> bool:
+        """Whether this model's threshold is tuned on the validation data."""
+        if isinstance(self.tune_threshold, str):
+            if self.tune_threshold != "all":
+                raise ValueError(f'tune_threshold must be True, False or "all", not {self.tune_threshold!r}.')
+            return True
+        return bool(self.tune_threshold) and self.model_kind == "gb"
+
     def _resolve_base_dir(self) -> Path:
         return Path.cwd() if self.base_dir is None else Path(self.base_dir)
 
@@ -162,8 +210,15 @@ class BaselineTrainingPipe:
                 "replace the saved model, or choose a different model_name."
             )
 
-        if self.model_kind == "gb" and self.tune_threshold and self.validation_data is None:
-            raise ValueError("tune_threshold=True requires validation_data for GradientBoostingModel.")
+        tunes = self._tunes()
+        if tunes and self.validation_data is None:
+            if self.model_kind == "gb":
+                raise ValueError("tune_threshold=True requires validation_data for GradientBoostingModel.")
+            raise ValueError('tune_threshold="all" requires validation_data.')
+        tuning = dict(beta=self.tune_beta, min_precision=self.tune_min_precision, min_recall=self.tune_min_recall)
+        if tunes:
+            # Fail now rather than after the fit
+            check_tuning(str(self.tune_metric).lower(), **tuning)
 
         smap = self._smap()
 
@@ -223,15 +278,16 @@ class BaselineTrainingPipe:
         # 4) Threshold selection
         chosen_t = float(self.threshold)
 
-        if self.model_kind == "gb" and self.tune_threshold:
+        if tunes:
             y_val, proba_val = self._labels_and_probabilities(model, val_pairs)
             if val_pairs.blocked:
                 best_t, val_stats = tune_threshold_blocked(
-                    y_val, proba_val, val_pairs.n_all, val_pairs.n_matches, metric=self.tune_metric
+                    y_val, proba_val, val_pairs.n_all, val_pairs.n_matches,
+                    metric=str(self.tune_metric).lower(), **tuning,
                 )
             else:
-                best_t, val_stats = model._best_threshold_from_proba(
-                    y_val, proba_val, metric=self.tune_metric
+                best_t, val_stats = best_threshold_from_proba(
+                    y_val, proba_val, metric=self.tune_metric, **tuning
                 )
             # store in-model + in-pipe
             self.best_threshold_ = float(best_t)
@@ -240,8 +296,10 @@ class BaselineTrainingPipe:
         else:
             self.best_threshold_ = chosen_t
 
-        # If model supports storing the threshold (GB does in your code), keep it:
-        if hasattr(model, "best_threshold_"):
+        # Gradient boosting keeps the threshold it was trained with, tuned or
+        # not, as before. Logit and probit keep one only if it was tuned: an
+        # untuned model has none, and GenerateID then uses its own default.
+        if self.model_kind == "gb" or tunes:
             model.best_threshold_ = chosen_t
 
         # 5) Save model

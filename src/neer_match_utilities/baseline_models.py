@@ -12,6 +12,7 @@ from neer_match_utilities.custom_similarities import CustomSimilarities
 CustomSimilarities()
 from neer_match_utilities.similarity_features import SimilarityFeatures
 from neer_match_utilities.blocking import candidate_pairs
+from neer_match_utilities.thresholds import check_tuning, tune_threshold as _tune_threshold
 import statsmodels.api as sm
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
 from scipy import stats
@@ -82,6 +83,56 @@ def classification_metrics(y_true: np.ndarray, y_hat: np.ndarray) -> dict:
         "F1": float(f1),
         "MCC": float(mcc),
     }
+
+
+def best_threshold_from_proba(
+    y_true: np.ndarray,
+    proba: np.ndarray,
+    metric: str = "mcc",
+    thresholds: np.ndarray | None = None,
+    *,
+    beta: float = 1.0,
+    min_precision: float | None = None,
+    min_recall: float | None = None,
+) -> tuple[float, dict]:
+    """
+    The threshold that maximises ``metric`` on predicted probabilities, for any
+    baseline model, with :func:`classification_metrics` at it.
+
+    ``metric``, ``beta``, ``min_precision`` and ``min_recall`` are those of
+    :func:`~neer_match_utilities.thresholds.tune_threshold`: 'mcc', 'f1',
+    'fbeta' (``beta`` below 1 favours precision, above 1 recall), 'precision'
+    (needs ``min_recall``) or 'recall' (needs ``min_precision``). 'mcc' and
+    'f1' without a floor are computed as up to version 1.2.16, so that
+    thresholds tuned before are found again. The thresholds tried are 0.01 to
+    0.99 in steps of 0.01 unless given; of equally good ones the lowest wins.
+    """
+    metric = metric.lower()
+    check_tuning(metric, beta, min_precision, min_recall)
+    y_true = np.asarray(y_true).astype(int)
+    proba = np.asarray(proba)
+    if thresholds is None:
+        thresholds = np.linspace(0.01, 0.99, 99)
+
+    if metric in ("mcc", "f1") and min_precision is None and min_recall is None:
+        best_t, best_score, best_stats = 0.5, -np.inf, None
+        for t in thresholds:
+            y_hat = (proba >= t).astype(int)
+            if metric == "f1":
+                score = f1_score(y_true, y_hat, zero_division=0)
+            else:
+                score = matthews_corrcoef(y_true, y_hat)
+            if score > best_score:
+                best_score = score
+                best_t = float(t)
+                best_stats = classification_metrics(y_true, y_hat)
+        return best_t, best_stats
+
+    best_t, _ = _tune_threshold(
+        y_true, proba, metric, thresholds,
+        beta=beta, min_precision=min_precision, min_recall=min_recall,
+    )
+    return best_t, classification_metrics(y_true, (proba >= best_t).astype(int))
 
 
 def _linearly_independent(X: pd.DataFrame) -> list[str]:
@@ -298,6 +349,66 @@ class StatsmodelsInferenceMixin:
             raise RuntimeError(
                 f"{type(self).__name__} is not fitted yet. Call `fit()` first."
             )
+
+    # The threshold tuned by `best_threshold` or by BaselineTrainingPipe
+    # (tune_threshold="all"); None if none was tuned. Saved with the model.
+    best_threshold_: float | None = None
+
+    def best_threshold(
+        self,
+        df_val: pd.DataFrame,
+        match_col: str = "match",
+        feature_prefix: str = "col_",
+        metric: str = "mcc",
+        thresholds: np.ndarray | None = None,
+        store_threshold: bool = True,
+        *,
+        beta: float = 1.0,
+        min_precision: float | None = None,
+        min_recall: float | None = None,
+    ) -> tuple[float, dict]:
+        r"""
+        Find the classification threshold that maximizes a metric on validation data.
+
+        Parameters
+        ----------
+        df_val : pd.DataFrame
+            Validation DataFrame produced by SimilarityFeatures.pairwise_similarity_dataframe().
+        match_col : str, default "match"
+            Target column.
+        feature_prefix : str, default "col\_"
+            Feature column prefix.
+        metric : {"mcc","f1","fbeta","precision","recall"}, default "mcc"
+            Metric to maximize (see :func:`best_threshold_from_proba`).
+        thresholds : np.ndarray or None
+            Threshold grid. If None, uses np.linspace(0.01, 0.99, 99).
+        store_threshold : bool, default True
+            If True, also store the chosen threshold on the model as
+            ``best_threshold_``: ``evaluate`` then applies it unless another is
+            passed, and ``ModelBaseline.save`` saves it with the model.
+        beta : float, default 1.0
+            Weight of recall against precision for ``metric="fbeta"``.
+        min_precision, min_recall : float or None
+            Only thresholds that reach them are considered. ``metric="recall"``
+            needs ``min_precision`` and ``metric="precision"`` ``min_recall``.
+
+        Returns
+        -------
+        best_t : float
+            Threshold achieving the best metric on df_val.
+        best_stats : dict
+            Evaluation dict (TP/FP/TN/FN/Accuracy/Recall/Precision/F1/MCC) at best_t.
+        """
+        self._check_fitted()
+        y_true = df_val[match_col].to_numpy().astype(int)
+        proba = self.predict_proba(df_val, feature_prefix=feature_prefix)
+        best_t, best_stats = best_threshold_from_proba(
+            y_true, proba, metric=metric, thresholds=thresholds,
+            beta=beta, min_precision=min_precision, min_recall=min_recall,
+        )
+        if store_threshold:
+            self.best_threshold_ = best_t
+        return best_t, best_stats
 
     def _reset_captured(self) -> None:
         """Discard artifacts of a previous fit, so a refit cannot be saved with stale ones."""
@@ -922,6 +1033,9 @@ class GradientBoostingModel(SuggestMixin):
         store_threshold: bool = True,
         *,
         store_treshold: bool | None = None,
+        beta: float = 1.0,
+        min_precision: float | None = None,
+        min_recall: float | None = None,
     ) -> tuple[float, dict]:
         r"""
         Find the classification threshold that maximizes a metric on validation data.
@@ -934,8 +1048,8 @@ class GradientBoostingModel(SuggestMixin):
             Target column.
         feature_prefix : str, default "col\_"
             Feature column prefix.
-        metric : {"mcc","f1"}, default "mcc"
-            Metric to maximize.
+        metric : {"mcc","f1","fbeta","precision","recall"}, default "mcc"
+            Metric to maximize (see :func:`best_threshold_from_proba`).
         thresholds : np.ndarray or None
             Threshold grid. If None, uses np.linspace(0.01, 0.99, 99).
         store_threshold : bool, default True
@@ -944,6 +1058,12 @@ class GradientBoostingModel(SuggestMixin):
         store_treshold : bool or None
             Deprecated misspelling of ``store_threshold``, still accepted with a
             FutureWarning.
+        beta : float, default 1.0
+            Weight of recall against precision for ``metric="fbeta"``: below 1
+            favours precision, above 1 recall.
+        min_precision, min_recall : float or None
+            Only thresholds that reach them are considered. ``metric="recall"``
+            needs ``min_precision`` and ``metric="precision"`` ``min_recall``.
 
         Returns
         -------
@@ -967,7 +1087,8 @@ class GradientBoostingModel(SuggestMixin):
         proba = self.predict_proba(df_val, feature_prefix=feature_prefix)
 
         return self._best_threshold_from_proba(
-            y_true, proba, metric=metric, thresholds=thresholds, store_threshold=store_threshold
+            y_true, proba, metric=metric, thresholds=thresholds, store_threshold=store_threshold,
+            beta=beta, min_precision=min_precision, min_recall=min_recall,
         )
 
     def _best_threshold_from_proba(
@@ -977,31 +1098,18 @@ class GradientBoostingModel(SuggestMixin):
         metric: str = "mcc",
         thresholds: np.ndarray | None = None,
         store_threshold: bool = True,
+        *,
+        beta: float = 1.0,
+        min_precision: float | None = None,
+        min_recall: float | None = None,
     ) -> tuple[float, dict]:
         """`best_threshold` on predictions already made, e.g. block by block."""
         if thresholds is None:
             thresholds = np.linspace(0.01, 0.99, 99)
-
-        best_t = 0.5
-        best_score = -np.inf
-        best_stats = None
-
-        for t in thresholds:
-            y_hat = (proba >= t).astype(int)
-
-            # choose metric
-            if metric.lower() == "f1":
-                score = f1_score(y_true, y_hat, zero_division=0)
-            elif metric.lower() == "mcc":
-                score = matthews_corrcoef(y_true, y_hat)
-            else:
-                raise ValueError("metric must be 'mcc' or 'f1'")
-
-            if score > best_score:
-                best_score = score
-                best_t = float(t)
-                best_stats = classification_metrics(y_true, y_hat)
-            if store_threshold:
-                self.best_threshold_ = best_t
-
+        best_t, best_stats = best_threshold_from_proba(
+            y_true, proba, metric=metric, thresholds=thresholds,
+            beta=beta, min_precision=min_precision, min_recall=min_recall,
+        )
+        if store_threshold and len(thresholds):
+            self.best_threshold_ = best_t
         return best_t, best_stats

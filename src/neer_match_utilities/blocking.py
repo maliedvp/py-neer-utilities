@@ -38,7 +38,7 @@ import pandas as pd
 from rapidfuzz.distance import JaroWinkler
 from rapidfuzz.process import cpdist
 
-from neer_match_utilities.thresholds import THRESHOLD_GRID, TUNE_METRICS, _counts, _rates
+from neer_match_utilities.thresholds import THRESHOLD_GRID, _best_index, _counts, _rates, check_tuning
 
 
 def _columns(spec: str) -> tuple[str, str]:
@@ -269,20 +269,26 @@ def tune_threshold_blocked(
     n_matches: int,
     metric: str = "mcc",
     thresholds: np.ndarray | None = None,
+    *,
+    beta: float = 1.0,
+    min_precision: float | None = None,
+    min_recall: float | None = None,
 ) -> tuple[float, dict]:
     """
     The threshold that maximises ``metric`` of blocking and model together.
 
-    As :func:`~neer_match_utilities.thresholds.tune_threshold`, on the
-    candidates' labels and probabilities, with the pairs outside the candidates
-    counted as in :func:`blocked_metrics`. Of equally good thresholds the
-    lowest wins.
+    As :func:`~neer_match_utilities.thresholds.tune_threshold`, with the same
+    metrics, ``beta``, ``min_precision`` and ``min_recall``, on the candidates'
+    labels and probabilities, with the pairs outside the candidates counted as
+    in :func:`blocked_metrics`: a true match the blocking excludes lowers the
+    recall at every threshold. Of equally good thresholds the lowest wins.
     """
-    if metric not in TUNE_METRICS:
-        raise ValueError(f"metric must be one of {TUNE_METRICS}, not {metric!r}.")
+    check_tuning(metric, beta, min_precision, min_recall)
     grid = THRESHOLD_GRID if thresholds is None else np.asarray(thresholds, dtype=float)
     tp, fp, tn, fn = _counts(labels, probabilities, grid)
     n_candidates = len(np.asarray(labels).ravel())
-    values = _rates(*_with_excluded(tp, fp, tn, fn, n_candidates, n_pairs, n_matches))[metric.upper()]
-    i = int(np.argmax(values))
+    i = _best_index(
+        *_with_excluded(tp, fp, tn, fn, n_candidates, n_pairs, n_matches),
+        metric, beta, min_precision, min_recall,
+    )
     return float(grid[i]), _blocked_scores(tp[i], fp[i], tn[i], fn[i], n_candidates, n_pairs, n_matches)

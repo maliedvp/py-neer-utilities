@@ -145,6 +145,9 @@ class ModelBaseline:
                 # stays readable across pandas versions.
                 "params": None if params is None else [float(v) for v in params],
                 "param_names": list(getattr(model, "param_names_", None) or []) or None,
+                # None unless a threshold was tuned (best_threshold, or
+                # BaselineTrainingPipe with tune_threshold="all")
+                "best_threshold": getattr(model, "best_threshold_", None),
             }
             with open(target_directory / "meta.pkl", "wb") as f:
                 pickle.dump(meta, f)
@@ -209,6 +212,8 @@ class ModelBaseline:
             model = LogitMatchingModel() if model_type == "LogitMatchingModel" else ProbitMatchingModel()
             model.feature_cols = feature_cols
             model.similarity_map = sim_map_obj
+            # Absent (None) for archives written up to version 1.2.16 and for untuned models
+            model.best_threshold_ = meta.get("best_threshold", None)
 
             # Absent for archives written before these were stored; there the statsmodels
             # result is the only source and `summary()` renders from it directly.
