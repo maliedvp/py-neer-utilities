@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>neer_match_utilities.thresholds &mdash; Neer Match Utilities 1.2.16 documentation</title>
+  <title>neer_match_utilities.thresholds &mdash; Neer Match Utilities 1.2.17 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -16,7 +16,7 @@
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7d031a50"></script>
+      <script src="../../_static/documentation_options.js?v=d97b9e49"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
@@ -86,7 +86,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#baseline-models">Baseline Models</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#logit-model">Logit Model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#probit-model">Probit Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../alternative_models.html#which-errors-the-threshold-weighs">Which errors the threshold weighs</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#deep-learning-model-ann">Deep Learning Model (ANN)</a><ul>
@@ -158,6 +161,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.best_threshold"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.best_threshold()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.capture_inference"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.capture_inference()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.coefficients"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.coefficients()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.predict_proba"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.predict_proba()</span></code></a></li>
@@ -168,6 +172,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.SuggestMixin.suggest"><code class="docutils literal notranslate"><span class="pre">SuggestMixin.suggest()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.best_threshold_from_proba"><code class="docutils literal notranslate"><span class="pre">best_threshold_from_proba()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.classification_metrics"><code class="docutils literal notranslate"><span class="pre">classification_metrics()</span></code></a></li>
 </ul>
 </li>
@@ -265,6 +270,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../thresholds.html">Thresholds</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.check_tuning"><code class="docutils literal notranslate"><span class="pre">check_tuning()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.non_match_weight"><code class="docutils literal notranslate"><span class="pre">non_match_weight()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.pair_labels"><code class="docutils literal notranslate"><span class="pre">pair_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.scores_at"><code class="docutils literal notranslate"><span class="pre">scores_at()</span></code></a></li>
@@ -370,13 +376,32 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">Classification thresholds for match probabilities.</span>
 
-<span class="sd">Scores at a threshold and the choice of the threshold that maximises MCC or F1,</span>
+<span class="sd">Scores at a threshold and the choice of the threshold that maximises a metric,</span>
 <span class="sd">on all record pairs of a split at once. The deep learning pipeline uses them to</span>
 <span class="sd">score its validation pairs after every epoch, to choose each stage's best epoch</span>
-<span class="sd">and to tune the threshold of its final model.</span>
+<span class="sd">and to tune the threshold of its final model; the baseline pipeline tunes the</span>
+<span class="sd">thresholds of logit, probit and gradient boosting with them.</span>
+
+<span class="sd">The metrics a threshold can be tuned on (``THRESHOLD_METRICS``):</span>
+
+<span class="sd">- ``"mcc"`` and ``"f1"`` weigh a false positive and a false negative alike.</span>
+<span class="sd">- ``"fbeta"`` weighs them by ``beta``: F-beta is the weighted harmonic mean of</span>
+<span class="sd">  precision and recall in which recall counts ``beta`` times as much as</span>
+<span class="sd">  precision. With ``beta=0.5`` precision counts twice as much (false positives</span>
+<span class="sd">  are the costlier error), with ``beta=2`` recall does; ``beta=1`` is F1.</span>
+<span class="sd">- ``"precision"`` takes the most precise threshold among those that keep the</span>
+<span class="sd">  recall at ``min_recall`` or above, and ``"recall"`` the threshold with the</span>
+<span class="sd">  highest recall among those that keep the precision at ``min_precision`` or</span>
+<span class="sd">  above. Each needs its floor: without one, the highest threshold would be the</span>
+<span class="sd">  most precise and the lowest the one with the highest recall.</span>
+
+<span class="sd">``min_precision`` and ``min_recall`` can be given with any metric; the</span>
+<span class="sd">threshold is then chosen among those that meet them.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -384,7 +409,10 @@
 <span class="c1"># The thresholds tried, as GradientBoostingModel tunes its own</span>
 <span class="n">THRESHOLD_GRID</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mi">99</span><span class="p">)</span>
 
+<span class="c1"># The metrics the deep learning pipeline tunes on (it names its scores after them)</span>
 <span class="n">TUNE_METRICS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"mcc"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">)</span>
+<span class="c1"># The metrics tune_threshold, tune_threshold_blocked and the baseline pipeline tune on</span>
+<span class="n">THRESHOLD_METRICS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"mcc"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">,</span> <span class="s2">"fbeta"</span><span class="p">,</span> <span class="s2">"precision"</span><span class="p">,</span> <span class="s2">"recall"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="pair_labels">
@@ -428,6 +456,97 @@
         <span class="n">mcc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">denominator</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">tp</span> <span class="o">*</span> <span class="n">tn</span> <span class="o">-</span> <span class="n">fp</span> <span class="o">*</span> <span class="n">fn</span><span class="p">)</span> <span class="o">/</span> <span class="n">denominator</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
         <span class="n">accuracy</span> <span class="o">=</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">tn</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span> <span class="o">+</span> <span class="n">tn</span> <span class="o">+</span> <span class="n">fn</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"Accuracy"</span><span class="p">:</span> <span class="n">accuracy</span><span class="p">,</span> <span class="s2">"Recall"</span><span class="p">:</span> <span class="n">recall</span><span class="p">,</span> <span class="s2">"Precision"</span><span class="p">:</span> <span class="n">precision</span><span class="p">,</span> <span class="s2">"F1"</span><span class="p">:</span> <span class="n">f1</span><span class="p">,</span> <span class="s2">"MCC"</span><span class="p">:</span> <span class="n">mcc</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="check_tuning">
+<a class="viewcode-back" href="../../thresholds.html#neer_match_utilities.thresholds.check_tuning">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_tuning</span><span class="p">(</span>
+    <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise ValueError unless the arguments describe a metric a threshold can be tuned on."""</span>
+    <span class="k">if</span> <span class="n">metric</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">THRESHOLD_METRICS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric must be one of </span><span class="si">{</span><span class="n">THRESHOLD_METRICS</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">beta</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span> <span class="ow">and</span> <span class="n">beta</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"beta must be a number above 0, not </span><span class="si">{</span><span class="n">beta</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">beta</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">metric</span> <span class="o">!=</span> <span class="s2">"fbeta"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"beta is the weight of metric='fbeta'; it has no meaning for </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">floor</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"min_precision"</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">),</span> <span class="p">(</span><span class="s2">"min_recall"</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">floor</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must lie in (0, 1], not </span><span class="si">{</span><span class="n">floor</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"precision"</span> <span class="ow">and</span> <span class="n">min_recall</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"metric='precision' needs min_recall, the smallest recall allowed: "</span>
+            <span class="s2">"without it the highest threshold is the most precise."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"recall"</span> <span class="ow">and</span> <span class="n">min_precision</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"metric='recall' needs min_precision, the smallest precision allowed: "</span>
+            <span class="s2">"without it the lowest threshold has the highest recall."</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_best_index</span><span class="p">(</span>
+    <span class="n">tp</span><span class="p">,</span>
+    <span class="n">fp</span><span class="p">,</span>
+    <span class="n">tn</span><span class="p">,</span>
+    <span class="n">fn</span><span class="p">,</span>
+    <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
+    <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The position of the best threshold, from the confusion counts at each.</span>
+
+<span class="sd">    Among the thresholds that meet ``min_precision`` and ``min_recall``, the one</span>
+<span class="sd">    with the highest ``metric``. Ties go to the higher recall for 'precision'</span>
+<span class="sd">    and to the higher precision for 'recall', then to the lowest threshold</span>
+<span class="sd">    (the first position). If no threshold meets the floors, a warning is given</span>
+<span class="sd">    and the threshold that comes closest to them is taken.</span>
+<span class="sd">    """</span>
+    <span class="n">check_tuning</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)</span>
+    <span class="n">rates</span> <span class="o">=</span> <span class="n">_rates</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">tn</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span>
+    <span class="n">precision</span><span class="p">,</span> <span class="n">recall</span> <span class="o">=</span> <span class="n">rates</span><span class="p">[</span><span class="s2">"Precision"</span><span class="p">],</span> <span class="n">rates</span><span class="p">[</span><span class="s2">"Recall"</span><span class="p">]</span>
+    <span class="n">tie</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"fbeta"</span><span class="p">:</span>
+        <span class="n">tp_</span><span class="p">,</span> <span class="n">fp_</span><span class="p">,</span> <span class="n">fn_</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">fn</span><span class="p">))</span>
+        <span class="n">b2</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">denominator</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">b2</span><span class="p">)</span> <span class="o">*</span> <span class="n">tp_</span> <span class="o">+</span> <span class="n">b2</span> <span class="o">*</span> <span class="n">fn_</span> <span class="o">+</span> <span class="n">fp_</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">denominator</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">b2</span><span class="p">)</span> <span class="o">*</span> <span class="n">tp_</span> <span class="o">/</span> <span class="n">denominator</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"precision"</span><span class="p">:</span>
+        <span class="n">values</span><span class="p">,</span> <span class="n">tie</span> <span class="o">=</span> <span class="n">precision</span><span class="p">,</span> <span class="n">recall</span>
+    <span class="k">elif</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"recall"</span><span class="p">:</span>
+        <span class="n">values</span><span class="p">,</span> <span class="n">tie</span> <span class="o">=</span> <span class="n">recall</span><span class="p">,</span> <span class="n">precision</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">rates</span><span class="p">[</span><span class="n">metric</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
+
+    <span class="n">floors</span> <span class="o">=</span> <span class="p">[(</span><span class="n">rate</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">rate</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span>
+              <span class="p">((</span><span class="n">precision</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="s2">"precision"</span><span class="p">),</span> <span class="p">(</span><span class="n">recall</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">,</span> <span class="s2">"recall"</span><span class="p">))</span> <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">floors</span><span class="p">:</span>
+        <span class="n">allowed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">rate</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">floors</span><span class="p">:</span>
+            <span class="n">allowed</span> <span class="o">&amp;=</span> <span class="n">rate</span> <span class="o">&gt;=</span> <span class="n">floor</span>
+        <span class="k">if</span> <span class="n">allowed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">allowed</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">wanted</span> <span class="o">=</span> <span class="s2">" and "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">floor</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">floors</span><span class="p">)</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"No threshold reaches </span><span class="si">{</span><span class="n">wanted</span><span class="si">}</span><span class="s2">; the threshold that comes closest is used."</span><span class="p">,</span>
+                <span class="ne">UserWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">tie</span> <span class="o">=</span> <span class="n">values</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">([</span><span class="n">rate</span> <span class="o">/</span> <span class="n">floor</span> <span class="k">for</span> <span class="n">rate</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">floors</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">best</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">values</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">tie</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">best</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">best</span><span class="p">[</span><span class="n">tie</span><span class="p">[</span><span class="n">best</span><span class="p">]</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">tie</span><span class="p">[</span><span class="n">best</span><span class="p">])]</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
 
 <div class="viewcode-block" id="non_match_weight">
@@ -476,25 +595,40 @@
     <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
     <span class="n">thresholds</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">match_share</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The threshold that maximises ``metric`` ('mcc' or 'f1'), with the scores</span>
-<span class="sd">    at it.</span>
+<span class="sd">    The threshold that maximises ``metric``, with the scores at it.</span>
+
+<span class="sd">    ``metric`` is one of ``THRESHOLD_METRICS``: 'mcc', 'f1', 'fbeta' (with</span>
+<span class="sd">    ``beta``: below 1 favours precision, above 1 recall), 'precision' (needs</span>
+<span class="sd">    ``min_recall``) or 'recall' (needs ``min_precision``). With</span>
+<span class="sd">    ``min_precision`` or ``min_recall``, only the thresholds that reach them</span>
+<span class="sd">    are considered, whatever the metric; if none does, a warning is given and</span>
+<span class="sd">    the threshold that comes closest is returned.</span>
 
 <span class="sd">    The thresholds tried are ``THRESHOLD_GRID``, 0.01 to 0.99 in steps of 0.01,</span>
 <span class="sd">    unless given. Of equally good thresholds the lowest wins, as in</span>
-<span class="sd">    ``GradientBoostingModel``'s tuning. With ``match_share``, the non-matches</span>
-<span class="sd">    are weighted as if matches made up that share of the pairs (see</span>
-<span class="sd">    ``non_match_weight``), both in choosing the threshold and in the rates</span>
-<span class="sd">    returned; the counts are as they are.</span>
+<span class="sd">    ``GradientBoostingModel``'s tuning; for 'precision' the one with the</span>
+<span class="sd">    higher recall first, and for 'recall' the one with the higher precision.</span>
+<span class="sd">    With ``match_share``, the non-matches are weighted as if matches made up</span>
+<span class="sd">    that share of the pairs (see ``non_match_weight``), both in choosing the</span>
+<span class="sd">    threshold and in the rates returned; the counts are as they are.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; tune_threshold(labels, p, metric="fbeta", beta=0.5)        # false positives cost more</span>
+<span class="sd">    &gt;&gt;&gt; tune_threshold(labels, p, metric="recall", min_precision=0.99)</span>
+<span class="sd">    &gt;&gt;&gt; tune_threshold(labels, p, metric="f1", min_precision=0.95)</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">metric</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TUNE_METRICS</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric must be one of </span><span class="si">{</span><span class="n">TUNE_METRICS</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">check_tuning</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">THRESHOLD_GRID</span> <span class="k">if</span> <span class="n">thresholds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">thresholds</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">w</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">match_share</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">non_match_weight</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">match_share</span><span class="p">)</span>
     <span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">tn</span><span class="p">,</span> <span class="n">fn</span> <span class="o">=</span> <span class="n">_counts</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">_rates</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="n">tn</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="n">fn</span><span class="p">)[</span><span class="n">metric</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
-    <span class="n">best</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">values</span><span class="p">))])</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="n">_best_index</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="n">tn</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)])</span>
     <span class="k">return</span> <span class="n">best</span><span class="p">,</span> <span class="n">scores_at</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">non_match_weight</span><span class="o">=</span><span class="n">w</span><span class="p">)</span></div>
 
 </pre></div>

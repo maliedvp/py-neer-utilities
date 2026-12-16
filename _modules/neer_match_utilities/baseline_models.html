@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>neer_match_utilities.baseline_models &mdash; Neer Match Utilities 1.2.16 documentation</title>
+  <title>neer_match_utilities.baseline_models &mdash; Neer Match Utilities 1.2.17 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -16,7 +16,7 @@
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7d031a50"></script>
+      <script src="../../_static/documentation_options.js?v=d97b9e49"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
@@ -86,7 +86,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#baseline-models">Baseline Models</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#logit-model">Logit Model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#probit-model">Probit Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../alternative_models.html#which-errors-the-threshold-weighs">Which errors the threshold weighs</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#deep-learning-model-ann">Deep Learning Model (ANN)</a><ul>
@@ -158,6 +161,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.best_threshold"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.best_threshold()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.capture_inference"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.capture_inference()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.coefficients"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.coefficients()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.predict_proba"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.predict_proba()</span></code></a></li>
@@ -168,6 +172,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.SuggestMixin.suggest"><code class="docutils literal notranslate"><span class="pre">SuggestMixin.suggest()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.best_threshold_from_proba"><code class="docutils literal notranslate"><span class="pre">best_threshold_from_proba()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.classification_metrics"><code class="docutils literal notranslate"><span class="pre">classification_metrics()</span></code></a></li>
 </ul>
 </li>
@@ -265,6 +270,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../thresholds.html">Thresholds</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.check_tuning"><code class="docutils literal notranslate"><span class="pre">check_tuning()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.non_match_weight"><code class="docutils literal notranslate"><span class="pre">non_match_weight()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.pair_labels"><code class="docutils literal notranslate"><span class="pre">pair_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.scores_at"><code class="docutils literal notranslate"><span class="pre">scores_at()</span></code></a></li>
@@ -381,6 +387,7 @@
 <span class="n">CustomSimilarities</span><span class="p">()</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">neer_match_utilities.similarity_features</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimilarityFeatures</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">neer_match_utilities.blocking</span><span class="w"> </span><span class="kn">import</span> <span class="n">candidate_pairs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">neer_match_utilities.thresholds</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_tuning</span><span class="p">,</span> <span class="n">tune_threshold</span> <span class="k">as</span> <span class="n">_tune_threshold</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tools.sm_exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConvergenceWarning</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
@@ -453,6 +460,59 @@
         <span class="s2">"F1"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">),</span>
         <span class="s2">"MCC"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">mcc</span><span class="p">),</span>
     <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="best_threshold_from_proba">
+<a class="viewcode-back" href="../../baseline_models.html#neer_match_utilities.baseline_models.best_threshold_from_proba">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">best_threshold_from_proba</span><span class="p">(</span>
+    <span class="n">y_true</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">proba</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
+    <span class="n">thresholds</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The threshold that maximises ``metric`` on predicted probabilities, for any</span>
+<span class="sd">    baseline model, with :func:`classification_metrics` at it.</span>
+
+<span class="sd">    ``metric``, ``beta``, ``min_precision`` and ``min_recall`` are those of</span>
+<span class="sd">    :func:`~neer_match_utilities.thresholds.tune_threshold`: 'mcc', 'f1',</span>
+<span class="sd">    'fbeta' (``beta`` below 1 favours precision, above 1 recall), 'precision'</span>
+<span class="sd">    (needs ``min_recall``) or 'recall' (needs ``min_precision``). 'mcc' and</span>
+<span class="sd">    'f1' without a floor are computed as up to version 1.2.16, so that</span>
+<span class="sd">    thresholds tuned before are found again. The thresholds tried are 0.01 to</span>
+<span class="sd">    0.99 in steps of 0.01 unless given; of equally good ones the lowest wins.</span>
+<span class="sd">    """</span>
+    <span class="n">metric</span> <span class="o">=</span> <span class="n">metric</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="n">check_tuning</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)</span>
+    <span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">proba</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">proba</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">thresholds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">thresholds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mi">99</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">metric</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"mcc"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">min_precision</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">min_recall</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">best_t</span><span class="p">,</span> <span class="n">best_score</span><span class="p">,</span> <span class="n">best_stats</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">thresholds</span><span class="p">:</span>
+            <span class="n">y_hat</span> <span class="o">=</span> <span class="p">(</span><span class="n">proba</span> <span class="o">&gt;=</span> <span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"f1"</span><span class="p">:</span>
+                <span class="n">score</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">score</span> <span class="o">=</span> <span class="n">matthews_corrcoef</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best_score</span><span class="p">:</span>
+                <span class="n">best_score</span> <span class="o">=</span> <span class="n">score</span>
+                <span class="n">best_t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+                <span class="n">best_stats</span> <span class="o">=</span> <span class="n">classification_metrics</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">best_t</span><span class="p">,</span> <span class="n">best_stats</span>
+
+    <span class="n">best_t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_tune_threshold</span><span class="p">(</span>
+        <span class="n">y_true</span><span class="p">,</span> <span class="n">proba</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">,</span>
+        <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="o">=</span><span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="o">=</span><span class="n">min_recall</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">best_t</span><span class="p">,</span> <span class="n">classification_metrics</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="p">(</span><span class="n">proba</span> <span class="o">&gt;=</span> <span class="n">best_t</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span></div>
 
 
 
@@ -678,6 +738,69 @@
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is not fitted yet. Call `fit()` first."</span>
             <span class="p">)</span>
+
+    <span class="c1"># The threshold tuned by `best_threshold` or by BaselineTrainingPipe</span>
+    <span class="c1"># (tune_threshold="all"); None if none was tuned. Saved with the model.</span>
+    <span class="n">best_threshold_</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="StatsmodelsInferenceMixin.best_threshold">
+<a class="viewcode-back" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.best_threshold">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">best_threshold</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">df_val</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+        <span class="n">match_col</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"match"</span><span class="p">,</span>
+        <span class="n">feature_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"col_"</span><span class="p">,</span>
+        <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
+        <span class="n">thresholds</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">store_threshold</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Find the classification threshold that maximizes a metric on validation data.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        df_val : pd.DataFrame</span>
+<span class="sd">            Validation DataFrame produced by SimilarityFeatures.pairwise_similarity_dataframe().</span>
+<span class="sd">        match_col : str, default "match"</span>
+<span class="sd">            Target column.</span>
+<span class="sd">        feature_prefix : str, default "col\_"</span>
+<span class="sd">            Feature column prefix.</span>
+<span class="sd">        metric : {"mcc","f1","fbeta","precision","recall"}, default "mcc"</span>
+<span class="sd">            Metric to maximize (see :func:`best_threshold_from_proba`).</span>
+<span class="sd">        thresholds : np.ndarray or None</span>
+<span class="sd">            Threshold grid. If None, uses np.linspace(0.01, 0.99, 99).</span>
+<span class="sd">        store_threshold : bool, default True</span>
+<span class="sd">            If True, also store the chosen threshold on the model as</span>
+<span class="sd">            ``best_threshold_``: ``evaluate`` then applies it unless another is</span>
+<span class="sd">            passed, and ``ModelBaseline.save`` saves it with the model.</span>
+<span class="sd">        beta : float, default 1.0</span>
+<span class="sd">            Weight of recall against precision for ``metric="fbeta"``.</span>
+<span class="sd">        min_precision, min_recall : float or None</span>
+<span class="sd">            Only thresholds that reach them are considered. ``metric="recall"``</span>
+<span class="sd">            needs ``min_precision`` and ``metric="precision"`` ``min_recall``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        best_t : float</span>
+<span class="sd">            Threshold achieving the best metric on df_val.</span>
+<span class="sd">        best_stats : dict</span>
+<span class="sd">            Evaluation dict (TP/FP/TN/FN/Accuracy/Recall/Precision/F1/MCC) at best_t.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_fitted</span><span class="p">()</span>
+        <span class="n">y_true</span> <span class="o">=</span> <span class="n">df_val</span><span class="p">[</span><span class="n">match_col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">proba</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">df_val</span><span class="p">,</span> <span class="n">feature_prefix</span><span class="o">=</span><span class="n">feature_prefix</span><span class="p">)</span>
+        <span class="n">best_t</span><span class="p">,</span> <span class="n">best_stats</span> <span class="o">=</span> <span class="n">best_threshold_from_proba</span><span class="p">(</span>
+            <span class="n">y_true</span><span class="p">,</span> <span class="n">proba</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="n">thresholds</span><span class="o">=</span><span class="n">thresholds</span><span class="p">,</span>
+            <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="o">=</span><span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="o">=</span><span class="n">min_recall</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">store_threshold</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best_threshold_</span> <span class="o">=</span> <span class="n">best_t</span>
+        <span class="k">return</span> <span class="n">best_t</span><span class="p">,</span> <span class="n">best_stats</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_reset_captured</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Discard artifacts of a previous fit, so a refit cannot be saved with stale ones."""</span>
@@ -1343,6 +1466,9 @@
         <span class="n">store_threshold</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">store_treshold</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Find the classification threshold that maximizes a metric on validation data.</span>
@@ -1355,8 +1481,8 @@
 <span class="sd">            Target column.</span>
 <span class="sd">        feature_prefix : str, default "col\_"</span>
 <span class="sd">            Feature column prefix.</span>
-<span class="sd">        metric : {"mcc","f1"}, default "mcc"</span>
-<span class="sd">            Metric to maximize.</span>
+<span class="sd">        metric : {"mcc","f1","fbeta","precision","recall"}, default "mcc"</span>
+<span class="sd">            Metric to maximize (see :func:`best_threshold_from_proba`).</span>
 <span class="sd">        thresholds : np.ndarray or None</span>
 <span class="sd">            Threshold grid. If None, uses np.linspace(0.01, 0.99, 99).</span>
 <span class="sd">        store_threshold : bool, default True</span>
@@ -1365,6 +1491,12 @@
 <span class="sd">        store_treshold : bool or None</span>
 <span class="sd">            Deprecated misspelling of ``store_threshold``, still accepted with a</span>
 <span class="sd">            FutureWarning.</span>
+<span class="sd">        beta : float, default 1.0</span>
+<span class="sd">            Weight of recall against precision for ``metric="fbeta"``: below 1</span>
+<span class="sd">            favours precision, above 1 recall.</span>
+<span class="sd">        min_precision, min_recall : float or None</span>
+<span class="sd">            Only thresholds that reach them are considered. ``metric="recall"``</span>
+<span class="sd">            needs ``min_precision`` and ``metric="precision"`` ``min_recall``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1388,7 +1520,8 @@
         <span class="n">proba</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">df_val</span><span class="p">,</span> <span class="n">feature_prefix</span><span class="o">=</span><span class="n">feature_prefix</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_best_threshold_from_proba</span><span class="p">(</span>
-            <span class="n">y_true</span><span class="p">,</span> <span class="n">proba</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="n">thresholds</span><span class="o">=</span><span class="n">thresholds</span><span class="p">,</span> <span class="n">store_threshold</span><span class="o">=</span><span class="n">store_threshold</span>
+            <span class="n">y_true</span><span class="p">,</span> <span class="n">proba</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="n">thresholds</span><span class="o">=</span><span class="n">thresholds</span><span class="p">,</span> <span class="n">store_threshold</span><span class="o">=</span><span class="n">store_threshold</span><span class="p">,</span>
+            <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="o">=</span><span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="o">=</span><span class="n">min_recall</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1399,33 +1532,20 @@
         <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
         <span class="n">thresholds</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">store_threshold</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""`best_threshold` on predictions already made, e.g. block by block."""</span>
         <span class="k">if</span> <span class="n">thresholds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">thresholds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mi">99</span><span class="p">)</span>
-
-        <span class="n">best_t</span> <span class="o">=</span> <span class="mf">0.5</span>
-        <span class="n">best_score</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
-        <span class="n">best_stats</span> <span class="o">=</span> <span class="kc">None</span>
-
-        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">thresholds</span><span class="p">:</span>
-            <span class="n">y_hat</span> <span class="o">=</span> <span class="p">(</span><span class="n">proba</span> <span class="o">&gt;=</span> <span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-
-            <span class="c1"># choose metric</span>
-            <span class="k">if</span> <span class="n">metric</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"f1"</span><span class="p">:</span>
-                <span class="n">score</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="n">metric</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"mcc"</span><span class="p">:</span>
-                <span class="n">score</span> <span class="o">=</span> <span class="n">matthews_corrcoef</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"metric must be 'mcc' or 'f1'"</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best_score</span><span class="p">:</span>
-                <span class="n">best_score</span> <span class="o">=</span> <span class="n">score</span>
-                <span class="n">best_t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
-                <span class="n">best_stats</span> <span class="o">=</span> <span class="n">classification_metrics</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">store_threshold</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">best_threshold_</span> <span class="o">=</span> <span class="n">best_t</span>
-
+        <span class="n">best_t</span><span class="p">,</span> <span class="n">best_stats</span> <span class="o">=</span> <span class="n">best_threshold_from_proba</span><span class="p">(</span>
+            <span class="n">y_true</span><span class="p">,</span> <span class="n">proba</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="n">thresholds</span><span class="o">=</span><span class="n">thresholds</span><span class="p">,</span>
+            <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="o">=</span><span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="o">=</span><span class="n">min_recall</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">store_threshold</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">thresholds</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best_threshold_</span> <span class="o">=</span> <span class="n">best_t</span>
         <span class="k">return</span> <span class="n">best_t</span><span class="p">,</span> <span class="n">best_stats</span></div>
 
 </pre></div>

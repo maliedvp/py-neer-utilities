@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alternative Classification Models &mdash; Neer Match Utilities 1.2.16 documentation</title>
+  <title>Alternative Classification Models &mdash; Neer Match Utilities 1.2.17 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -17,7 +17,7 @@
     <link rel="shortcut icon" href="_static/favicon.ico"/>
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7d031a50"></script>
+      <script src="_static/documentation_options.js?v=d97b9e49"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
@@ -89,7 +89,10 @@
 <li class="toctree-l2"><a class="reference internal" href="#baseline-models">Baseline Models</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#logit-model">Logit Model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#probit-model">Probit Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#gradient-boosting-model">Gradient Boosting Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gradient-boosting-model">Gradient Boosting Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#which-errors-the-threshold-weighs">Which errors the threshold weighs</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#deep-learning-model-ann">Deep Learning Model (ANN)</a><ul>
@@ -161,6 +164,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.best_threshold"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.best_threshold()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.capture_inference"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.capture_inference()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.coefficients"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.coefficients()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.predict_proba"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.predict_proba()</span></code></a></li>
@@ -171,6 +175,7 @@
 <li class="toctree-l3"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.SuggestMixin.suggest"><code class="docutils literal notranslate"><span class="pre">SuggestMixin.suggest()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.best_threshold_from_proba"><code class="docutils literal notranslate"><span class="pre">best_threshold_from_proba()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="baseline_models.html#neer_match_utilities.baseline_models.classification_metrics"><code class="docutils literal notranslate"><span class="pre">classification_metrics()</span></code></a></li>
 </ul>
 </li>
@@ -268,6 +273,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="thresholds.html">Thresholds</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="thresholds.html#neer_match_utilities.thresholds.check_tuning"><code class="docutils literal notranslate"><span class="pre">check_tuning()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="thresholds.html#neer_match_utilities.thresholds.non_match_weight"><code class="docutils literal notranslate"><span class="pre">non_match_weight()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="thresholds.html#neer_match_utilities.thresholds.pair_labels"><code class="docutils literal notranslate"><span class="pre">pair_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="thresholds.html#neer_match_utilities.thresholds.scores_at"><code class="docutils literal notranslate"><span class="pre">scores_at()</span></code></a></li>
@@ -482,7 +488,7 @@ More powerful but less interpretable.</p>
 
     <span class="c1"># Threshold tuning (recommended for GB)</span>
     <span class="n">tune_threshold</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>          <span class="c1"># automatically find best threshold</span>
-    <span class="n">tune_metric</span><span class="o">=</span><span class="s2">"mcc"</span><span class="p">,</span>            <span class="c1"># "mcc" or "f1"</span>
+    <span class="n">tune_metric</span><span class="o">=</span><span class="s2">"mcc"</span><span class="p">,</span>            <span class="c1"># "mcc", "f1", "fbeta", "precision" or "recall"</span>
     <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">left_val</span><span class="p">,</span> <span class="n">right_val</span><span class="p">,</span> <span class="n">matches_val</span><span class="p">),</span>  <span class="c1"># required for tuning</span>
 
     <span class="n">export_model</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -500,6 +506,43 @@ as it reports 0.5 for Logit and Probit.</p>
 by record, a split of n records holds about n matches among n² pairs:
 with a few dozen records, many thresholds score the same on it, and the
 one chosen need not do better on the test pairs than 0.5.</p>
+<section id="which-errors-the-threshold-weighs">
+<h4>Which errors the threshold weighs<a class="headerlink" href="#which-errors-the-threshold-weighs" title="Link to this heading"></a></h4>
+<p>By default the threshold maximises the MCC, which weighs a false match
+and a missed match alike. <code class="docutils literal notranslate"><span class="pre">tune_metric</span></code> and three more arguments change
+that, for Gradient Boosting and, with <code class="docutils literal notranslate"><span class="pre">tune_threshold=&quot;all&quot;</span></code>, for Logit
+and Probit too (<code class="docutils literal notranslate"><span class="pre">tune_threshold=True</span></code> tunes Gradient Boosting only):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">BaselineTrainingPipe</span><span class="p">(</span>
+    <span class="o">...</span><span class="p">,</span>
+    <span class="n">model_kind</span><span class="o">=</span><span class="s2">"logit"</span><span class="p">,</span>                <span class="c1"># "logit" | "probit" | "gb"</span>
+    <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">left_val</span><span class="p">,</span> <span class="n">right_val</span><span class="p">,</span> <span class="n">matches_val</span><span class="p">),</span>
+    <span class="n">tune_threshold</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>              <span class="c1"># tune Logit and Probit as well</span>
+    <span class="n">tune_metric</span><span class="o">=</span><span class="s2">"fbeta"</span><span class="p">,</span>               <span class="c1"># "mcc" | "f1" | "fbeta" | "precision" | "recall"</span>
+    <span class="n">tune_beta</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>                     <span class="c1"># for "fbeta": recall counts beta times as much as precision</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tune_metric=&quot;fbeta&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">tune_beta</span></code>: the F-beta score. With
+<code class="docutils literal notranslate"><span class="pre">tune_beta=0.5</span></code> precision counts twice as much as recall, for linkages
+in which a false match is the costlier error; with <code class="docutils literal notranslate"><span class="pre">tune_beta=2</span></code>
+recall counts twice as much. <code class="docutils literal notranslate"><span class="pre">tune_beta=1</span></code> is the F1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tune_metric=&quot;precision&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">tune_min_recall</span></code>: the most precise
+threshold among those that keep the recall at <code class="docutils literal notranslate"><span class="pre">tune_min_recall</span></code> or
+above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tune_metric=&quot;recall&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">tune_min_precision</span></code>: the threshold with
+the highest recall among those with a precision of
+<code class="docutils literal notranslate"><span class="pre">tune_min_precision</span></code> or above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tune_min_precision</span></code> and <code class="docutils literal notranslate"><span class="pre">tune_min_recall</span></code> also work with the other
+metrics, e.g. the best F1 among the thresholds with a precision of
+0.99.</p></li>
+</ul>
+<p>If no threshold reaches a floor, a warning is given and the threshold
+that comes closest is used. The scores at the tuned threshold on the
+validation pairs are in <code class="docutils literal notranslate"><span class="pre">training_pipeline.metrics_val_</span></code>. A fitted model
+tunes its threshold in the same way:
+<code class="docutils literal notranslate"><span class="pre">model.best_threshold(df_val,</span> <span class="pre">metric=&quot;fbeta&quot;,</span> <span class="pre">beta=0.5)</span></code>.</p>
+</section>
 </section>
 </section>
 <section id="deep-learning-model-ann">

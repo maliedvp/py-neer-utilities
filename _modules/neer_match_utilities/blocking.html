@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>neer_match_utilities.blocking &mdash; Neer Match Utilities 1.2.16 documentation</title>
+  <title>neer_match_utilities.blocking &mdash; Neer Match Utilities 1.2.17 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -16,7 +16,7 @@
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7d031a50"></script>
+      <script src="../../_static/documentation_options.js?v=d97b9e49"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
@@ -86,7 +86,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#baseline-models">Baseline Models</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#logit-model">Logit Model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#probit-model">Probit Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../alternative_models.html#gradient-boosting-model">Gradient Boosting Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../alternative_models.html#which-errors-the-threshold-weighs">Which errors the threshold weighs</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../alternative_models.html#deep-learning-model-ann">Deep Learning Model (ANN)</a><ul>
@@ -158,6 +161,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.best_threshold"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.best_threshold()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.capture_inference"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.capture_inference()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.coefficients"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.coefficients()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.StatsmodelsInferenceMixin.predict_proba"><code class="docutils literal notranslate"><span class="pre">StatsmodelsInferenceMixin.predict_proba()</span></code></a></li>
@@ -168,6 +172,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.SuggestMixin.suggest"><code class="docutils literal notranslate"><span class="pre">SuggestMixin.suggest()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.best_threshold_from_proba"><code class="docutils literal notranslate"><span class="pre">best_threshold_from_proba()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../baseline_models.html#neer_match_utilities.baseline_models.classification_metrics"><code class="docutils literal notranslate"><span class="pre">classification_metrics()</span></code></a></li>
 </ul>
 </li>
@@ -265,6 +270,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../thresholds.html">Thresholds</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.check_tuning"><code class="docutils literal notranslate"><span class="pre">check_tuning()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.non_match_weight"><code class="docutils literal notranslate"><span class="pre">non_match_weight()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.pair_labels"><code class="docutils literal notranslate"><span class="pre">pair_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../thresholds.html#neer_match_utilities.thresholds.scores_at"><code class="docutils literal notranslate"><span class="pre">scores_at()</span></code></a></li>
@@ -407,7 +413,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">rapidfuzz.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">JaroWinkler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rapidfuzz.process</span><span class="w"> </span><span class="kn">import</span> <span class="n">cpdist</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">neer_match_utilities.thresholds</span><span class="w"> </span><span class="kn">import</span> <span class="n">THRESHOLD_GRID</span><span class="p">,</span> <span class="n">TUNE_METRICS</span><span class="p">,</span> <span class="n">_counts</span><span class="p">,</span> <span class="n">_rates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">neer_match_utilities.thresholds</span><span class="w"> </span><span class="kn">import</span> <span class="n">THRESHOLD_GRID</span><span class="p">,</span> <span class="n">_best_index</span><span class="p">,</span> <span class="n">_counts</span><span class="p">,</span> <span class="n">_rates</span><span class="p">,</span> <span class="n">check_tuning</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_columns</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
@@ -658,22 +664,28 @@
     <span class="n">n_matches</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mcc"</span><span class="p">,</span>
     <span class="n">thresholds</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">min_precision</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_recall</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The threshold that maximises ``metric`` of blocking and model together.</span>
 
-<span class="sd">    As :func:`~neer_match_utilities.thresholds.tune_threshold`, on the</span>
-<span class="sd">    candidates' labels and probabilities, with the pairs outside the candidates</span>
-<span class="sd">    counted as in :func:`blocked_metrics`. Of equally good thresholds the</span>
-<span class="sd">    lowest wins.</span>
+<span class="sd">    As :func:`~neer_match_utilities.thresholds.tune_threshold`, with the same</span>
+<span class="sd">    metrics, ``beta``, ``min_precision`` and ``min_recall``, on the candidates'</span>
+<span class="sd">    labels and probabilities, with the pairs outside the candidates counted as</span>
+<span class="sd">    in :func:`blocked_metrics`: a true match the blocking excludes lowers the</span>
+<span class="sd">    recall at every threshold. Of equally good thresholds the lowest wins.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">metric</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TUNE_METRICS</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric must be one of </span><span class="si">{</span><span class="n">TUNE_METRICS</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">check_tuning</span><span class="p">(</span><span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">)</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">THRESHOLD_GRID</span> <span class="k">if</span> <span class="n">thresholds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">thresholds</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">tn</span><span class="p">,</span> <span class="n">fn</span> <span class="o">=</span> <span class="n">_counts</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>
     <span class="n">n_candidates</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">_rates</span><span class="p">(</span><span class="o">*</span><span class="n">_with_excluded</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">tn</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">n_candidates</span><span class="p">,</span> <span class="n">n_pairs</span><span class="p">,</span> <span class="n">n_matches</span><span class="p">))[</span><span class="n">metric</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
-    <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">_best_index</span><span class="p">(</span>
+        <span class="o">*</span><span class="n">_with_excluded</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">tn</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">n_candidates</span><span class="p">,</span> <span class="n">n_pairs</span><span class="p">,</span> <span class="n">n_matches</span><span class="p">),</span>
+        <span class="n">metric</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">min_precision</span><span class="p">,</span> <span class="n">min_recall</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">_blocked_scores</span><span class="p">(</span><span class="n">tp</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">fp</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">tn</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">fn</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">n_candidates</span><span class="p">,</span> <span class="n">n_pairs</span><span class="p">,</span> <span class="n">n_matches</span><span class="p">)</span></div>
 
 </pre></div>
