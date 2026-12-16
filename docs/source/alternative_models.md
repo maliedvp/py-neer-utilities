@@ -140,12 +140,12 @@ one chosen need not do better on the test pairs than 0.5.
 
 #### Which errors the threshold weighs
 
-By default the threshold maximises the MCC, which weighs a false match and a
-missed match alike. `tune_metric` and three more arguments change that, for
-Gradient Boosting and, with `tune_threshold="all"`, for Logit and Probit too
-(`tune_threshold=True` tunes Gradient Boosting only):
+By default the threshold maximises the MCC, which weighs a false match
+and a missed match alike. `tune_metric` and three more arguments change
+that, for Gradient Boosting and, with `tune_threshold="all"`, for Logit
+and Probit too (`tune_threshold=True` tunes Gradient Boosting only):
 
-```python
+``` python
 BaselineTrainingPipe(
     ...,
     model_kind="logit",                # "logit" | "probit" | "gb"
@@ -157,20 +157,24 @@ BaselineTrainingPipe(
 ```
 
 - `tune_metric="fbeta"` with `tune_beta`: the F-beta score. With
-  `tune_beta=0.5` precision counts twice as much as recall, for linkages in
-  which a false match is the costlier error; with `tune_beta=2` recall counts
-  twice as much. `tune_beta=1` is the F1.
-- `tune_metric="precision"` with `tune_min_recall`: the most precise threshold
-  among those that keep the recall at `tune_min_recall` or above.
-- `tune_metric="recall"` with `tune_min_precision`: the threshold with the
-  highest recall among those with a precision of `tune_min_precision` or above.
-- `tune_min_precision` and `tune_min_recall` also work with the other metrics,
-  e.g. the best F1 among the thresholds with a precision of 0.99.
+  `tune_beta=0.5` precision counts twice as much as recall, for linkages
+  in which a false match is the costlier error; with `tune_beta=2`
+  recall counts twice as much. `tune_beta=1` is the F1.
+- `tune_metric="precision"` with `tune_min_recall`: the most precise
+  threshold among those that keep the recall at `tune_min_recall` or
+  above.
+- `tune_metric="recall"` with `tune_min_precision`: the threshold with
+  the highest recall among those with a precision of
+  `tune_min_precision` or above.
+- `tune_min_precision` and `tune_min_recall` also work with the other
+  metrics, e.g. the best F1 among the thresholds with a precision of
+  0.99.
 
-If no threshold reaches a floor, a warning is given and the threshold that
-comes closest is used. The scores at the tuned threshold on the validation
-pairs are in `training_pipeline.metrics_val_`. A fitted model tunes its
-threshold in the same way: `model.best_threshold(df_val, metric="fbeta", beta=0.5)`.
+If no threshold reaches a floor, a warning is given and the threshold
+that comes closest is used. The scores at the tuned threshold on the
+validation pairs are in `training_pipeline.metrics_val_`. A fitted model
+tunes its threshold in the same way:
+`model.best_threshold(df_val, metric="fbeta", beta=0.5)`.
 
 ## Deep Learning Model (ANN)
 

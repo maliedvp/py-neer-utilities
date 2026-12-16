@@ -123,7 +123,7 @@ result = id_generator.execute()
 result.head()
 ```
 
-    Processing periods left-right at 2026-11-14 15:41:45.103884
+    Processing periods left-right at 2026-12-16 15:17:39.439495
 
 <div>
 <style scoped>
@@ -140,11 +140,11 @@ result.head()
 
 |     | index | panel_id                             |
 |-----|-------|--------------------------------------|
-| 0   | 0     | dd65a617-2128-48c5-a845-016944d1a7e2 |
-| 1   | 1     | ac52f433-65c2-473c-9644-3e64b02f0914 |
-| 2   | 2     | f18aa07a-75e9-4e5d-bd52-67231ad66e60 |
-| 3   | 3     | 0171c642-29a5-4195-982d-9d867ae46184 |
-| 4   | 4     | eb69622a-ae70-4d59-b604-1d5595f78a79 |
+| 0   | 0     | 0ecb943f-e5b8-43aa-a624-8060741ce050 |
+| 1   | 1     | 61db3308-924c-43ac-a3e0-1abf97143ab5 |
+| 2   | 2     | 9cdb2e96-388d-4875-868a-4cf9c669a714 |
+| 3   | 3     | ecf08f65-e29c-4056-b2ad-435798951485 |
+| 4   | 4     | 66d33b4d-96a8-4a8c-ae24-013ce0c806bd |
 
 </div>
 
@@ -192,8 +192,8 @@ df_selection
 
 |  | panel_id | company_id | side | company_name | city |
 |----|----|----|----|----|----|
-| 1291 | eb69622a-ae70-4d59-b604-1d5595f78a79 | 22ac99ae20 | left | KAISERSTEINBRUCH-ACTIENGESELLSCHAFT IN LIQU. I... | KÖLN |
-| 1292 | eb69622a-ae70-4d59-b604-1d5595f78a79 | e9823a3073 | right | KAISERSTEINBRUCH-ACTIENGESELLSCHAFT IN KÖLN, | KÖLN |
+| 562 | 66d33b4d-96a8-4a8c-ae24-013ce0c806bd | 22ac99ae20 | left | KAISERSTEINBRUCH-ACTIENGESELLSCHAFT IN LIQU. I... | KÖLN |
+| 563 | 66d33b4d-96a8-4a8c-ae24-013ce0c806bd | e9823a3073 | right | KAISERSTEINBRUCH-ACTIENGESELLSCHAFT IN KÖLN, | KÖLN |
 
 </div>
 
